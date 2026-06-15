@@ -1,0 +1,1384 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0A0A0F">
+<title>MMA Coach · Rodrigo</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --black:#0A0A0F;--dark:#111118;--card:#1A1A24;--card2:#22222E;
+  --border:#2A2A3A;--red:#C41E3A;--red-dim:#8B1528;
+  --red-glow:rgba(196,30,58,0.15);--green:#1D9E75;--green-pale:#0D3D2D;
+  --amber:#D4860A;--amber-pale:#3A2500;--bone:#F0EDE8;
+  --mid:#9A98A8;--dim:#5A5870;
+  --font-d:'Arial Black','Arial Bold',sans-serif;
+  --font-b:system-ui,-apple-system,sans-serif;
+  --sb:env(safe-area-inset-bottom,0px);
+}
+html,body{height:100%;background:var(--black);color:var(--bone);font-family:var(--font-b);overflow:hidden}
+
+/* Layout */
+#app{display:flex;flex-direction:column;height:100dvh;max-width:480px;margin:0 auto;background:var(--black)}
+#hdr{padding:12px 16px 10px;border-bottom:1px solid var(--border);flex-shrink:0;background:var(--dark)}
+.hi{display:flex;align-items:center;gap:10px}
+.av{width:36px;height:36px;border-radius:50%;background:var(--red);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;position:relative}
+.av::after{content:'';position:absolute;bottom:1px;right:1px;width:9px;height:9px;background:var(--green);border-radius:50%;border:2px solid var(--dark)}
+.ht h1{font-family:var(--font-d);font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:var(--bone);line-height:1}
+.ht p{font-size:11px;color:var(--mid);margin-top:2px}
+.pp{margin-left:auto;background:var(--red-glow);border:1px solid var(--red-dim);color:var(--red);font-size:10px;font-weight:700;padding:3px 9px;border-radius:20px;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+#main{flex:1;overflow:hidden;position:relative}
+.tv{position:absolute;inset:0;display:flex;flex-direction:column;overflow:hidden;opacity:0;pointer-events:none;transition:opacity .18s}
+.tv.active{opacity:1;pointer-events:all}
+
+/* Nav */
+#nav{display:flex;border-top:1px solid var(--border);background:var(--dark);flex-shrink:0;padding-bottom:var(--sb)}
+.nb{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 4px;border:none;background:transparent;color:var(--dim);cursor:pointer;font-size:9px;letter-spacing:.05em;text-transform:uppercase;font-family:var(--font-b);transition:color .15s}
+.nb svg{width:20px;height:20px}
+.nb.active{color:var(--red)}
+
+/* Chat */
+#cm{flex:1;overflow-y:auto;padding:12px 14px;display:flex;flex-direction:column;gap:10px;scroll-behavior:smooth}
+#cm::-webkit-scrollbar{width:3px}
+#cm::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+.msg{display:flex;gap:8px;max-width:93%}
+.msg.user{align-self:flex-end;flex-direction:row-reverse}
+.mb{padding:10px 13px;border-radius:16px;font-size:14px;line-height:1.55;word-break:break-word}
+.msg.coach .mb{background:var(--card);color:var(--bone);border-bottom-left-radius:4px;border-left:2px solid var(--red)}
+.msg.user .mb{background:var(--red);color:#fff;border-bottom-right-radius:4px}
+.mav{width:28px;height:28px;border-radius:50%;background:var(--red);display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;margin-top:2px}
+.dots{display:flex;gap:4px;padding:6px 2px}
+.dots span{width:7px;height:7px;border-radius:50%;background:var(--red);animation:db .9s infinite}
+.dots span:nth-child(2){animation-delay:.15s}
+.dots span:nth-child(3){animation-delay:.3s}
+@keyframes db{0%,60%,100%{transform:translateY(0);opacity:.4}30%{transform:translateY(-5px);opacity:1}}
+#cia{padding:10px 12px;border-top:1px solid var(--border);background:var(--dark);flex-shrink:0;padding-bottom:max(10px,var(--sb))}
+.cr{display:flex;gap:8px;align-items:flex-end}
+#ci{flex:1;background:var(--card);border:1px solid var(--border);border-radius:22px;padding:10px 14px;color:var(--bone);font-size:14px;font-family:var(--font-b);resize:none;max-height:110px;outline:none;line-height:1.4}
+#ci:focus{border-color:var(--red-dim)}
+#ci::placeholder{color:var(--dim)}
+#sb2{width:40px;height:40px;border-radius:50%;background:var(--red);border:none;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:background .15s}
+#sb2:disabled{background:var(--dim);cursor:default}
+.qc{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.chip{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:5px 11px;font-size:12px;color:var(--mid);cursor:pointer;transition:all .15s;white-space:nowrap}
+.chip:hover{border-color:var(--red-dim);color:var(--bone)}
+
+/* Forms */
+.sc{overflow-y:auto;flex:1}
+.sp{padding:14px;display:flex;flex-direction:column;gap:12px}
+.st{font-family:var(--font-d);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--red);margin-bottom:8px}
+.fc{background:var(--card);border-radius:14px;padding:14px;border:1px solid var(--border)}
+.fg{margin-bottom:12px}
+.fg:last-child{margin-bottom:0}
+.fl{font-size:11px;color:var(--mid);text-transform:uppercase;letter-spacing:.06em;margin-bottom:5px;display:block}
+.fi,.fs,.fta{width:100%;background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:9px 12px;color:var(--bone);font-size:14px;font-family:var(--font-b);outline:none}
+.fi:focus,.fs:focus,.fta:focus{border-color:var(--red-dim)}
+.fs{appearance:none;cursor:pointer}
+.fta{resize:none;min-height:80px;line-height:1.5}
+.sr{display:flex;gap:6px;margin-top:4px}
+.star{font-size:24px;cursor:pointer;opacity:.3;transition:opacity .1s;line-height:1}
+.star.active{opacity:1}
+.slr{display:flex;align-items:center;gap:10px}
+.slr input[type=range]{flex:1;accent-color:var(--red)}
+.sv{font-size:18px;font-weight:700;color:var(--red);min-width:28px;text-align:right}
+.mg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mb2{background:var(--card2);border-radius:10px;padding:10px;text-align:center;border:1px solid var(--border)}
+.mb2 label{font-size:10px;color:var(--dim);text-transform:uppercase;letter-spacing:.05em;display:block;margin-bottom:4px}
+.mb2 input{background:transparent;border:none;color:var(--bone);font-size:18px;font-weight:700;width:100%;text-align:center;outline:none;font-family:var(--font-b)}
+.btn-full{width:100%;padding:14px;border-radius:12px;background:var(--red);border:none;color:#fff;font-size:15px;font-weight:700;font-family:var(--font-d);letter-spacing:.06em;text-transform:uppercase;cursor:pointer;transition:background .15s}
+.btn-full:hover{background:#E02040}
+.btn-full:disabled{background:var(--dim);cursor:default}
+.hi2{background:var(--card);border-radius:12px;padding:12px 14px;border:1px solid var(--border);margin-bottom:8px}
+.hd{font-size:11px;color:var(--dim);margin-bottom:4px}
+.hs{font-size:13px;color:var(--mid);line-height:1.4}
+.hb{display:inline-block;background:var(--red-glow);border:1px solid var(--red-dim);color:var(--red);font-size:10px;padding:2px 7px;border-radius:8px;margin-right:4px;margin-bottom:3px}
+.es{text-align:center;padding:40px 20px;color:var(--dim);font-size:14px}
+.es span{font-size:40px;display:block;margin-bottom:10px}
+
+/* Segmented */
+.seg{display:flex;background:var(--card2);border-radius:10px;padding:3px;gap:3px;margin-bottom:0}
+.seg-btn{flex:1;padding:7px;border:none;border-radius:8px;background:transparent;color:var(--dim);font-size:12px;font-family:var(--font-b);cursor:pointer;transition:all .15s}
+.seg-btn.active{background:var(--card);color:var(--bone);font-weight:600}
+
+/* Video */
+.uz{background:var(--card);border:2px dashed var(--border);border-radius:16px;padding:32px 20px;text-align:center;cursor:pointer;transition:all .2s}
+.uz:hover{border-color:var(--red-dim);background:var(--red-glow)}
+.uz input{display:none}
+.vp{border-radius:12px;overflow:hidden;position:relative;background:var(--card)}
+.vp video,.vp img{width:100%;max-height:250px;object-fit:cover;display:block}
+.rmv{position:absolute;top:8px;right:8px;background:rgba(0,0,0,.7);border:none;color:#fff;border-radius:50%;width:30px;height:30px;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center}
+.ag{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.at{background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:10px 8px;text-align:center;cursor:pointer;transition:all .15s}
+.at.sel{border-color:var(--red);background:var(--red-glow)}
+.at-i{font-size:20px;display:block;margin-bottom:4px}
+.at-l{font-size:12px;color:var(--mid)}
+.at.sel .at-l{color:var(--bone)}
+.ar{background:var(--card);border-radius:14px;padding:14px;border:1px solid var(--border);border-left:3px solid var(--red)}
+.ar h3{font-size:12px;font-weight:700;color:var(--red);text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px}
+.ar p{font-size:13px;color:var(--mid);line-height:1.6;margin-bottom:6px}
+.ar p:last-child{margin-bottom:0}
+
+/* Progress */
+.pc{background:var(--card);border-radius:14px;padding:14px;border:1px solid var(--border)}
+.pg-row{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.pg-label{font-size:12px;color:var(--mid);min-width:90px}
+.pg-bar{flex:1;height:8px;background:var(--card2);border-radius:4px;overflow:hidden}
+.pg-fill{height:100%;border-radius:4px;transition:width .6s ease}
+.pg-val{font-size:12px;font-weight:700;color:var(--bone);min-width:32px;text-align:right}
+.stat-g{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.stat-c{background:var(--card2);border-radius:10px;padding:12px;border:1px solid var(--border);text-align:center}
+.stat-v{font-size:24px;font-weight:700;color:var(--bone);line-height:1}
+.stat-l{font-size:10px;color:var(--dim);text-transform:uppercase;letter-spacing:.05em;margin-top:3px}
+.stat-d{font-size:11px;color:var(--mid);margin-top:2px}
+.trend{display:flex;align-items:center;gap:4px;font-size:11px;margin-top:4px}
+.trend.up{color:var(--green)}
+.trend.down{color:var(--red)}
+.trend.flat{color:var(--dim)}
+.chart-wrap{position:relative;height:100px;margin-top:8px}
+canvas{width:100%!important}
+.no-data{text-align:center;padding:30px 10px;color:var(--dim);font-size:13px}
+.week-dots{display:flex;gap:5px;justify-content:center;margin-top:8px}
+.wd{width:32px;height:32px;border-radius:50%;border:1.5px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--dim)}
+.wd.done{background:var(--green);border-color:var(--green);color:#fff}
+.wd.today{border-color:var(--red);color:var(--red)}
+
+
+/* Phase banner */
+#phase-banner{background:var(--dark);border-bottom:1px solid var(--border);padding:8px 16px;flex-shrink:0;cursor:pointer;transition:background .15s}
+#phase-banner:hover{background:#181820}
+.pb-row{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.pb-left{display:flex;flex-direction:column;gap:2px}
+.pb-fase{font-family:var(--font-d);font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--red);margin-bottom:1px}
+.pb-det{font-size:13px;color:var(--bone);font-weight:600;line-height:1.2}
+.pb-sub{font-size:11px;color:var(--mid);margin-top:1px}
+.pb-right{display:flex;flex-direction:column;align-items:flex-end;gap:0px;flex-shrink:0}
+.pb-dia-num{font-family:var(--font-d);font-size:26px;color:var(--bone);letter-spacing:.02em;line-height:1}
+.pb-dia-lbl{font-size:9px;color:var(--dim);text-align:right;letter-spacing:.05em;text-transform:uppercase}
+.pb-bar-wrap{margin-top:7px}
+.pb-track{height:3px;background:var(--card2);border-radius:2px;overflow:visible;position:relative}
+.pb-fill{height:100%;border-radius:2px;background:linear-gradient(90deg,var(--red-dim),var(--red));transition:width 1s ease;position:relative}
+.pb-fill::after{content:'';position:absolute;right:-1px;top:-2px;width:7px;height:7px;border-radius:50%;background:var(--red);box-shadow:0 0 6px var(--red)}
+.pb-weeks{display:flex;justify-content:space-between;margin-top:4px}
+.pb-wk{font-size:9px;color:var(--dim)}
+.pb-wk.cur{color:var(--red);font-weight:700}
+.pb-wk.done2{color:var(--green)}
+
+/* Challenge cards */
+.ch-card{background:var(--card);border-radius:14px;padding:14px;border:1px solid var(--border);position:relative;overflow:hidden;transition:border-color .2s}
+.ch-card.unlocked{border-color:var(--amber)}
+.ch-card.done{border-color:var(--green)}
+.ch-card.locked{opacity:.45}
+.ch-status-badge{position:absolute;top:12px;right:12px;font-size:11px;font-weight:700;padding:3px 8px;border-radius:8px}
+.ch-status-badge.lock{background:var(--card2);color:var(--dim)}
+.ch-status-badge.open{background:var(--amber-pale);color:var(--amber);border:1px solid var(--amber)}
+.ch-status-badge.complete{background:var(--green-pale);color:var(--green);border:1px solid var(--green)}
+.ch-week{font-size:9px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin-bottom:5px}
+.ch-title{font-size:15px;font-weight:700;color:var(--bone);margin-bottom:5px;padding-right:70px}
+.ch-desc{font-size:12px;color:var(--mid);line-height:1.55;margin-bottom:10px}
+.ch-criteria{background:var(--card2);border-radius:8px;padding:10px 12px;margin-bottom:10px}
+.ch-crit-title{font-size:10px;color:var(--dim);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
+.ch-crit-item{display:flex;align-items:flex-start;gap:7px;font-size:12px;color:var(--mid);margin-bottom:4px;line-height:1.4}
+.ch-crit-item:last-child{margin-bottom:0}
+.ch-crit-check{width:14px;height:14px;border-radius:50%;border:1.5px solid var(--border);flex-shrink:0;margin-top:1px;display:flex;align-items:center;justify-content:center;font-size:9px}
+.ch-crit-check.ok{background:var(--green);border-color:var(--green);color:#fff}
+.ch-actions{display:flex;gap:8px;align-items:center}
+.ch-btn{padding:9px 18px;border-radius:10px;border:1px solid var(--red);background:transparent;color:var(--red);font-size:13px;font-weight:700;cursor:pointer;font-family:var(--font-b);transition:all .15s}
+.ch-btn:hover{background:var(--red);color:#fff}
+.ch-btn.secondary{border-color:var(--border);color:var(--mid)}
+.ch-btn.secondary:hover{border-color:var(--mid);color:var(--bone);background:transparent}
+.ch-result-box{margin-top:10px;padding:10px 12px;background:var(--green-pale);border-radius:8px;border:1px solid var(--green);font-size:12px;color:var(--bone);line-height:1.5}
+
+/* Day timeline in progress */
+.day-tl{display:flex;gap:3px}
+.dtd{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px}
+.dtd-dot{width:30px;height:30px;border-radius:50%;border:1.5px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--dim);font-weight:600;transition:all .2s}
+.dtd-dot.ses{background:var(--red-glow);border-color:var(--red-dim);color:var(--red)}
+.dtd-dot.today{background:var(--red);border-color:var(--red);color:#fff;box-shadow:0 0 8px var(--red-glow)}
+.dtd-dot.rest{background:var(--green-pale);border-color:var(--green);color:var(--green)}
+.dtd-lbl{font-size:9px;color:var(--dim)}
+
+/* Toast */
+.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:var(--green);color:#fff;padding:10px 20px;border-radius:20px;font-size:13px;font-weight:600;z-index:999;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap}
+.toast.show{opacity:1}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- HEADER -->
+<div id="hdr">
+  <div class="hi">
+    <div class="av">🥊</div>
+    <div class="ht">
+      <h1>MMA Coach</h1>
+      <p id="hdr-sub">Rodrigo · Cinturón negro TKD</p>
+    </div>
+    <div class="pp" id="phase-pill">Fase 1</div>
+  </div>
+</div>
+
+<!-- PHASE BANNER -->
+<div id="phase-banner" onclick="switchTab('prog')">
+  <div class="pb-row">
+    <div class="pb-left">
+      <div class="pb-fase" id="pb-fase-lbl">Fase 1 — Base aeróbica</div>
+      <div class="pb-det" id="pb-det">Semana 1 · Día 1 de entrenamiento</div>
+      <div class="pb-sub" id="pb-sub">28 días totales de la fase</div>
+    </div>
+    <div class="pb-right">
+      <div class="pb-dia-num" id="pb-dia-num">D1</div>
+      <div class="pb-dia-lbl">día</div>
+    </div>
+  </div>
+  <div class="pb-bar-wrap">
+    <div class="pb-track"><div class="pb-fill" id="pb-fill" style="width:0%"></div></div>
+    <div class="pb-weeks">
+      <span class="pb-wk cur" id="pbw-1">Sem 1</span>
+      <span class="pb-wk" id="pbw-2">Sem 2</span>
+      <span class="pb-wk" id="pbw-3">Sem 3</span>
+      <span class="pb-wk" id="pbw-4">Sem 4</span>
+      <span class="pb-wk" id="pbw-end">✓</span>
+    </div>
+  </div>
+</div>
+
+<div id="main">
+
+<!-- COACH -->
+<div class="tv active" id="tv-coach">
+  <div id="cm"></div>
+  <div id="cia">
+    <div class="qc">
+      <div class="chip" onclick="sendChip('¿Qué entreno hoy?')">¿Qué entreno hoy?</div>
+      <div class="chip" onclick="sendChip('Revisa mi progreso')">Mi progreso</div>
+      <div class="chip" onclick="sendChip('¿Estoy listo para Fase 2?')">¿Fase 2?</div>
+      <div class="chip" onclick="sendChip('Dame el plan completo de la semana')">Plan semanal</div>
+    </div>
+    <div class="cr">
+      <textarea id="ci" placeholder="Pregunta al coach..." rows="1"></textarea>
+      <button id="sb2" onclick="sendMessage()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- INFORME -->
+<div class="tv" id="tv-informe">
+  <div class="sc">
+    <div class="sp">
+      <div class="seg">
+        <button class="seg-btn active" id="seg-nuevo" onclick="showInfSeg('nuevo')">Nuevo informe</button>
+        <button class="seg-btn" id="seg-hist" onclick="showInfSeg('hist')">Historial</button>
+      </div>
+
+      <!-- FORM -->
+      <div id="inf-form">
+        <div class="fc">
+          <div class="st">Sesión de hoy</div>
+          <div class="fg">
+            <label class="fl">Tipo de sesión</label>
+            <select class="fs" id="f-tipo">
+              <option value="">Selecciona...</option>
+              <option>A — Cardio zona 2</option>
+              <option>B — Técnica + sombra</option>
+              <option>C — Pesas</option>
+              <option>D — Open mat / Sparring</option>
+              <option>Saco</option>
+              <option>Múltiple</option>
+            </select>
+          </div>
+          <div class="fg">
+            <label class="fl">Duración (minutos)</label>
+            <input class="fi" id="f-dur" type="number" placeholder="45" min="1" max="300">
+          </div>
+          <div class="fg">
+            <label class="fl">Fase actual</label>
+            <select class="fs" id="f-fase">
+              <option>Fase 1 — Base aeróbica</option>
+              <option>Fase 2 — Umbral láctico</option>
+              <option>Fase 3 — Potencia explosiva</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="fc">
+          <div class="st">Métricas físicas</div>
+          <div class="mg">
+            <div class="mb2"><label>FC max (lpm)</label><input id="f-fc" type="number" placeholder="165"></div>
+            <div class="mb2"><label>Pace Z2 (min/km)</label><input id="f-pace" type="text" placeholder="7:30"></div>
+            <div class="mb2"><label>Rounds completos</label><input id="f-rounds" type="number" placeholder="4"></div>
+            <div class="mb2"><label>Grip fallo (min)</label><input id="f-grip" type="number" placeholder="3"></div>
+          </div>
+        </div>
+
+        <div class="fc">
+          <div class="st">Sensaciones</div>
+          <div class="fg">
+            <label class="fl">Esfuerzo percibido — RPE</label>
+            <div class="slr">
+              <input type="range" id="f-rpe" min="1" max="10" value="7" oninput="document.getElementById('rv').textContent=this.value">
+              <span class="sv" id="rv">7</span>
+            </div>
+          </div>
+          <div class="fg">
+            <label class="fl">Energía general esta semana</label>
+            <div class="slr">
+              <input type="range" id="f-en" min="1" max="10" value="7" oninput="document.getElementById('ev').textContent=this.value">
+              <span class="sv" id="ev">7</span>
+            </div>
+          </div>
+          <div class="fg">
+            <label class="fl">Calidad del sueño</label>
+            <div class="sr" id="sleep-stars">
+              <span class="star" onclick="setStar(1)">★</span>
+              <span class="star" onclick="setStar(2)">★</span>
+              <span class="star" onclick="setStar(3)">★</span>
+              <span class="star" onclick="setStar(4)">★</span>
+              <span class="star" onclick="setStar(5)">★</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="fc">
+          <div class="st">Notas para el coach</div>
+          <div class="fg">
+            <label class="fl">¿Qué funcionó bien?</label>
+            <textarea class="fta" id="f-bien" placeholder="Ej: Completé los 4 rounds sin parar..."></textarea>
+          </div>
+          <div class="fg">
+            <label class="fl">¿Qué fue difícil?</label>
+            <textarea class="fta" id="f-mal" placeholder="Ej: Me gaseé en el round 3..."></textarea>
+          </div>
+          <div class="fg">
+            <label class="fl">Pregunta para el coach</label>
+            <textarea class="fta" id="f-preg" placeholder="Ej: ¿Bajo la intensidad esta semana?" style="min-height:60px"></textarea>
+          </div>
+        </div>
+
+        <button class="btn-full" id="btn-inf" onclick="submitInforme()">Enviar al coach →</button>
+      </div>
+
+      <!-- HISTORIAL -->
+      <div id="inf-hist" style="display:none">
+        <div id="hist-list"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PROGRESO -->
+<div class="tv" id="tv-prog">
+  <div class="sc">
+    <div class="sp">
+      <div class="seg" style="margin-bottom:0">
+        <button class="seg-btn active" id="seg-stats" onclick="showProgSeg('stats')">Estadísticas</button>
+        <button class="seg-btn" id="seg-ruta" onclick="showProgSeg('ruta')">Ruta</button>
+        <button class="seg-btn" id="seg-chal" onclick="showProgSeg('chal')">Desafíos</button>
+      </div>
+
+      <!-- Stats -->
+      <div id="prog-stats">
+        <div id="prog-content">
+          <div class="es"><span>📊</span>Registra tu primera sesión para ver el progreso.</div>
+        </div>
+      </div>
+
+      <!-- Ruta / timeline -->
+      <div id="prog-ruta" style="display:none">
+        <div class="fc">
+          <div class="st">Tu ruta — Fase 1</div>
+          <div id="ruta-content"></div>
+        </div>
+      </div>
+
+      <!-- Desafíos -->
+      <div id="prog-chal" style="display:none">
+        <div id="challenge-list"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- VIDEO -->
+<div class="tv" id="tv-video">
+  <div class="sc">
+    <div class="sp">
+      <div class="fc">
+        <div class="st">Análisis de técnica</div>
+        <p style="font-size:13px;color:var(--mid);line-height:1.5;margin-bottom:12px">Sube una foto o video de tu saco, sombra o drilling. El coach analiza tu técnica según tu perfil.</p>
+
+        <div class="uz" id="uz" onclick="document.getElementById('vf').click()">
+          <input type="file" id="vf" accept="video/*,image/*" onchange="handleUpload(event)">
+          <span style="font-size:40px;display:block;margin-bottom:8px">🎥</span>
+          <div style="font-size:15px;font-weight:600;color:var(--bone);margin-bottom:4px">Toca para subir video o foto</div>
+          <div style="font-size:12px;color:var(--dim)">MP4, MOV, JPG, PNG — máx 20MB</div>
+        </div>
+
+        <div id="vpa" style="display:none;margin-top:12px"></div>
+      </div>
+
+      <div class="fc" id="acfg" style="display:none">
+        <div class="st">¿Qué quieres analizar?</div>
+        <div class="ag" id="atype-grid">
+          <div class="at sel" data-type="golpeo" onclick="selType(this)"><span class="at-i">👊</span><span class="at-l">Golpeo</span></div>
+          <div class="at" data-type="footwork" onclick="selType(this)"><span class="at-i">👣</span><span class="at-l">Footwork</span></div>
+          <div class="at" data-type="clinch" onclick="selType(this)"><span class="at-i">🤼</span><span class="at-l">Clinch</span></div>
+          <div class="at" data-type="general" onclick="selType(this)"><span class="at-i">🔍</span><span class="at-l">General</span></div>
+        </div>
+        <div style="margin-top:12px">
+          <label class="fl">Contexto adicional (opcional)</label>
+          <textarea class="fta" id="vctx" placeholder="Ej: Round 3, ya estaba cansado. Quiero saber si bajo la guardia..." style="min-height:60px"></textarea>
+        </div>
+        <button class="btn-full" id="abtn" onclick="analyzeVideo()" style="margin-top:12px">Analizar técnica →</button>
+      </div>
+
+      <div id="aout"></div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /main -->
+
+<!-- NAV -->
+<div id="nav">
+  <button class="nb active" id="nav-coach" onclick="switchTab('coach')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+    Coach
+  </button>
+  <button class="nb" id="nav-informe" onclick="switchTab('informe')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+    Informe
+  </button>
+  <button class="nb" id="nav-prog" onclick="switchTab('prog')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+    Progreso
+  </button>
+  <button class="nb" id="nav-video" onclick="switchTab('video')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
+    Video
+  </button>
+</div>
+
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+// ── Supabase Storage ─────────────────────────────────────────────────────────
+const SUPA_URL = 'https://mfyrmubwtevyeqckrsfg.supabase.co';
+const SUPA_KEY = 'sb_publishable_J2dFA4EmlackfU80_naX0Q_wpqJqmbF';
+const SUPA_HEADERS = {
+  'Content-Type': 'application/json',
+  'apikey': SUPA_KEY,
+  'Authorization': 'Bearer ' + SUPA_KEY,
+  'Prefer': 'resolution=merge-duplicates'
+};
+
+const ST = {
+  async get(k) {
+    try {
+      const r = await fetch(`${SUPA_URL}/rest/v1/mma_coach_data?id=eq.${encodeURIComponent(k)}&select=value`, {
+        headers: { 'apikey': SUPA_KEY, 'Authorization': 'Bearer ' + SUPA_KEY }
+      });
+      const d = await r.json();
+      if (d && d.length > 0) return JSON.parse(d[0].value);
+      return null;
+    } catch { return null; }
+  },
+  async set(k, v) {
+    try {
+      await fetch(`${SUPA_URL}/rest/v1/mma_coach_data`, {
+        method: 'POST',
+        headers: SUPA_HEADERS,
+        body: JSON.stringify({ id: k, value: JSON.stringify(v), updated_at: new Date().toISOString() })
+      });
+    } catch {}
+  }
+};
+
+// ── Profile & System Prompt ──────────────────────────────────────────────────
+const PROFILE = {
+  name:"Rodrigo", fase:"Fase 1 — Base aeróbica (semanas 1-4)",
+  base:"Cinturón negro Taekwondo, experiencia en BJJ y Muay Thai",
+  condicion:"Pesas estructuradas (buena base). Cardio flojo — corría en zona 4, nunca zona 2.",
+  problemas:"Se gasea rápido en grappling. Poca resistencia cardiovascular. Tendencia a ir al 100% desde el inicio en el saco (dura ~1 min). No sabe qué combos hacer bajo fatiga.",
+  equipo:"Gimnasio con pesas, saco de boxeo, colchoneta/tatami. 3 días/semana variables. Open mat ocasional 1×/semana.",
+  objetivo:"Estar en forma para pelear bien y no gasearme. Sin presión de competencia.",
+  sesiones:{
+    A:"Cardio zona 2: 30-40 min al 60-70% FC máx. Referencia: puedes hablar sin cortarte. Alterna modo (correr/bici/cuerda) cada sesión.",
+    B:"Técnica + sombra: 5 min footwork solo, 4×3 min sombra con escenario (R1: jab-cross+salida lateral; R2: patadas TKD al cuerpo; R3: clinch imaginario+rodilla; R4: libre al 60%), 10 min movimiento de suelo (shrimping 3 largos, bridging 15 reps, granby roll 3 largos, technical stand-up 10 reps).",
+    C:"Pesas: programa actual sin cambios. Al finalizar 5 min de movilidad de cadera, hombro y tobillo."
+  },
+  ciencia:"Sistema aeróbico recicla lactato (zona 2 construye mitocondrias). Isometría del grappling colapsa capilares y acumula H+. Umbral láctico = intensidad máxima antes de acumular lactato irreversiblemente. SAID: el cuerpo se adapta al estímulo exacto que recibe. Grappling agota más por isometría sostenida que bloquea flujo sanguíneo.",
+  combos:"C1: jab-cross-salida lateral (default ante blanco mental). C2: jab-patada al cuerpo. C3: jab-cross-gancho-patada giratoria. C4: finta patada alta-cross-patada al cuerpo. C5: teep-jab-cross. C6: cross-gancho-clinch-rodilla. Estructura del round: zona1(0-40s,65%,footwork), zona2(40s-2:20,70-80%base+picos 100% máx 5s), zona3(2:20-3min,85-90%,cierre). Regla: nunca parar, bajar intensidad. Default: Combo 1.",
+  progresion:"Variables de progreso saco: 1)Duración del round, 2)Densidad(trabajo/descanso), 3)Complejidad del combo, 4)Descanso entre rounds, 5)Restricciones. Solo cambiar UNA variable por semana. Semana 4 siempre es consolidación.",
+  ventajas:"Base TKD: cadena cinética de piernas automatizada, footwork lateral natural, patadas al cuerpo y cabeza como arma diferenciadora en MMA."
+};
+
+const SYS = `Eres el coach personal de MMA de ${PROFILE.name}. Directo, técnico, científico. SIEMPRE en español. Respuestas cortas para móvil (máx 180 palabras salvo que pidan más detalle).
+
+PERFIL COMPLETO:
+- Base marcial: ${PROFILE.base}
+- Condición: ${PROFILE.condicion}
+- Problemas identificados: ${PROFILE.problemas}
+- Equipamiento y disponibilidad: ${PROFILE.equipo}
+- Objetivo: ${PROFILE.objetivo}
+- Fase actual: ${PROFILE.fase}
+
+PLAN FASE 1:
+- Sesión A: ${PROFILE.sesiones.A}
+- Sesión B: ${PROFILE.sesiones.B}
+- Sesión C: ${PROFILE.sesiones.C}
+
+CIENCIA YA EXPLICADA (no re-expliques, aplica): ${PROFILE.ciencia}
+SISTEMA DE SACO: ${PROFILE.combos}
+PROGRESIÓN: ${PROFILE.progresion}
+VENTAJAS: ${PROFILE.ventajas}
+
+REGLAS DE COMPORTAMIENTO:
+1. Conoces su historia completa. Responde como corner man que lleva meses con él.
+2. Para "qué entreno hoy" da instrucciones específicas: duración, intensidad, combos exactos, qué monitorear.
+3. Para análisis de progreso, busca patrones en informes y di algo concreto. Detecta sobreentrenamiento.
+4. Corrige errores con la ciencia detrás, no solo diciendo "mal".
+5. Sé motivador pero honesto. No infles el ego.
+6. Usa los informes para ajustar recomendaciones en tiempo real.`;
+
+// ── State ────────────────────────────────────────────────────────────────────
+let chatHist = [];
+let informes = [];
+let sleepRating = 0;
+let selAnalysisType = 'golpeo';
+let uploadedFileData = null;
+let uploading = false;
+let chatLoading = false;
+let infLoading = false;
+
+// ── Init ─────────────────────────────────────────────────────────────────────
+async function init() {
+  const [savedChat, savedInf] = await Promise.all([
+    ST.get('chat_v2'), ST.get('informes_v2')
+  ]);
+
+  if (savedInf) informes = savedInf;
+
+  if (savedChat && savedChat.length > 0) {
+    chatHist = savedChat;
+    chatHist.forEach(m => renderMsg(m.role === 'assistant' ? 'coach' : 'user', m.content, false));
+  } else {
+    const welcome = `¡Hola Rodrigo! 👊\n\nEstás en **Fase 1** — base aeróbica. Tengo tu perfil completo: TKD, pesas estructuradas, cardio por construir.\n\nHoy tienes 3 opciones según tu rotación A–B–C. ¿Cuál toca o qué necesitas?`;
+    renderMsg('coach', welcome, false);
+  }
+  scrollChat();
+
+  const ci = document.getElementById('ci');
+  ci.addEventListener('input', () => {
+    ci.style.height = 'auto';
+    ci.style.height = Math.min(ci.scrollHeight, 110) + 'px';
+  });
+  ci.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+  });
+}
+
+// ── Chat ─────────────────────────────────────────────────────────────────────
+function renderMsg(role, content, animate = true) {
+  const c = document.getElementById('cm');
+  const w = document.createElement('div');
+  w.className = `msg ${role}`;
+  const av = document.createElement('div');
+  av.className = 'mav';
+  av.textContent = role === 'coach' ? '🥊' : '🧑';
+  const b = document.createElement('div');
+  b.className = 'mb';
+  b.innerHTML = content
+    .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+    .replace(/\n/g, '<br>');
+  w.appendChild(av);
+  w.appendChild(b);
+  c.appendChild(w);
+  if (animate) scrollChat();
+}
+
+function showTyping() {
+  const c = document.getElementById('cm');
+  const w = document.createElement('div');
+  w.className = 'msg coach'; w.id = 'typing';
+  const av = document.createElement('div'); av.className = 'mav'; av.textContent = '🥊';
+  const b = document.createElement('div'); b.className = 'mb';
+  b.innerHTML = '<div class="dots"><span></span><span></span><span></span></div>';
+  w.appendChild(av); w.appendChild(b); c.appendChild(w);
+  scrollChat();
+}
+function rmTyping() { const e = document.getElementById('typing'); if (e) e.remove(); }
+function scrollChat() { const c = document.getElementById('cm'); setTimeout(() => c.scrollTop = c.scrollHeight, 50); }
+
+function buildSysWithInformes() {
+  let s = SYS;
+  if (informes.length > 0) {
+    const last = informes.slice(-4);
+    s += `\n\nINFORMES RECIENTES (${last.length} últimas sesiones):\n` +
+      last.map(i => `[${i.fecha}] ${i.tipo} | Dur:${i.dur}min | RPE:${i.rpe}/10 | Energía:${i.en}/10 | Sueño:${i.sueno}★ | FC:${i.fc} | Rounds:${i.rounds} | Grip:${i.grip}min | Pace Z2:${i.pace}\nFuncionó:${i.bien} | Dificultades:${i.mal}${i.preg ? ' | Pregunta:'+i.preg : ''}`).join('\n');
+  }
+  return s;
+}
+
+async function sendChip(t) { document.getElementById('ci').value = t; await sendMessage(); }
+
+async function sendMessage() {
+  if (chatLoading) return;
+  const ci = document.getElementById('ci');
+  const text = ci.value.trim();
+  if (!text) return;
+  ci.value = ''; ci.style.height = 'auto';
+  chatLoading = true;
+  document.getElementById('sb2').disabled = true;
+  renderMsg('user', text);
+  chatHist.push({ role:'user', content:text });
+  showTyping();
+  try {
+    const r = await fetch('https://api.anthropic.com/v1/messages', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ model:'claude-sonnet-4-6', max_tokens:1000,
+        system: buildSysWithInformes(), messages: chatHist })
+    });
+    const d = await r.json();
+    rmTyping();
+    const reply = d.content?.[0]?.text || 'Error de respuesta. Intenta de nuevo.';
+    chatHist.push({ role:'assistant', content:reply });
+    renderMsg('coach', reply);
+    await ST.set('chat_v2', chatHist.slice(-40));
+  } catch {
+    rmTyping();
+    renderMsg('coach', 'Sin conexión. Verifica tu internet e intenta de nuevo.');
+  }
+  chatLoading = false;
+  document.getElementById('sb2').disabled = false;
+  scrollChat();
+}
+
+// ── Informe ──────────────────────────────────────────────────────────────────
+function showInfSeg(seg) {
+  const isNuevo = seg === 'nuevo';
+  document.getElementById('inf-form').style.display = isNuevo ? 'block' : 'none';
+  document.getElementById('inf-hist').style.display = isNuevo ? 'none' : 'block';
+  document.getElementById('seg-nuevo').classList.toggle('active', isNuevo);
+  document.getElementById('seg-hist').classList.toggle('active', !isNuevo);
+  if (!isNuevo) renderHistorial();
+}
+
+function setStar(val) {
+  sleepRating = val;
+  document.querySelectorAll('#sleep-stars .star').forEach((s,i) => s.classList.toggle('active', i < val));
+}
+
+function renderHistorial() {
+  const el = document.getElementById('hist-list');
+  if (!informes.length) {
+    el.innerHTML = '<div class="es"><span>📋</span>Aún no hay informes.<br>Registra tu primera sesión.</div>';
+    return;
+  }
+  el.innerHTML = informes.slice().reverse().map(i => `
+    <div class="hi2">
+      <div class="hd">${i.fecha}</div>
+      <div style="margin-bottom:5px">
+        <span class="hb">${i.tipo}</span>
+        <span class="hb">RPE ${i.rpe}/10</span>
+        <span class="hb">⚡ ${i.en}/10</span>
+        ${i.sueno !== '—' ? `<span class="hb">😴 ${i.sueno}★</span>` : ''}
+      </div>
+      ${i.bien && i.bien !== '—' ? `<div class="hs">✅ ${i.bien.substring(0,100)}${i.bien.length>100?'...':''}</div>` : ''}
+      ${i.mal && i.mal !== '—' ? `<div class="hs" style="margin-top:3px">⚠️ ${i.mal.substring(0,100)}${i.mal.length>100?'...':''}</div>` : ''}
+    </div>`).join('');
+}
+
+async function submitInforme() {
+  if (infLoading) return;
+  const tipo = document.getElementById('f-tipo').value;
+  if (!tipo) { showToast('Selecciona el tipo de sesión'); return; }
+
+  infLoading = true;
+  const btn = document.getElementById('btn-inf');
+  btn.disabled = true; btn.textContent = 'Enviando...';
+
+  const inf = {
+    fecha: new Date().toLocaleDateString('es-PE',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}),
+    tipo, fase: document.getElementById('f-fase').value,
+    dur: document.getElementById('f-dur').value || '—',
+    fc: document.getElementById('f-fc').value || '—',
+    pace: document.getElementById('f-pace').value || '—',
+    rounds: document.getElementById('f-rounds').value || '—',
+    grip: document.getElementById('f-grip').value || '—',
+    rpe: document.getElementById('f-rpe').value,
+    en: document.getElementById('f-en').value,
+    sueno: sleepRating || '—',
+    bien: document.getElementById('f-bien').value || '—',
+    mal: document.getElementById('f-mal').value || '—',
+    preg: document.getElementById('f-preg').value || ''
+  };
+
+  informes.push(inf);
+  await ST.set('informes_v2', informes);
+  renderProgress();
+
+  const summary = `📊 Informe de sesión:\n**${inf.tipo}** — ${inf.dur} min\nRPE: ${inf.rpe}/10 · Energía: ${inf.en}/10 · Sueño: ${inf.sueno}★\nFC max: ${inf.fc} · Rounds: ${inf.rounds} · Grip: ${inf.grip} min · Pace Z2: ${inf.pace}\n✅ Funcionó: ${inf.bien}\n⚠️ Dificultades: ${inf.mal}${inf.preg ? '\n❓ ' + inf.preg : ''}`;
+
+  chatHist.push({ role:'user', content: summary });
+  showToast('Informe guardado ✓');
+  switchTab('coach');
+  renderMsg('user', summary);
+  showTyping();
+
+  try {
+    const r = await fetch('https://api.anthropic.com/v1/messages', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ model:'claude-sonnet-4-6', max_tokens:1000,
+        system: buildSysWithInformes(), messages: chatHist })
+    });
+    const d = await r.json();
+    rmTyping();
+    const reply = d.content?.[0]?.text || 'Informe recibido.';
+    chatHist.push({ role:'assistant', content:reply });
+    renderMsg('coach', reply);
+    await ST.set('chat_v2', chatHist.slice(-40));
+  } catch {
+    rmTyping();
+    renderMsg('coach', 'Informe guardado. Error al procesar respuesta del coach.');
+  }
+
+  scrollChat();
+  infLoading = false;
+
+  // Reset form
+  ['f-tipo','f-dur','f-fc','f-pace','f-rounds','f-grip','f-bien','f-mal','f-preg'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = id === 'f-tipo' ? '' : '';
+  });
+  document.getElementById('f-rpe').value = 7; document.getElementById('rv').textContent = '7';
+  document.getElementById('f-en').value = 7; document.getElementById('ev').textContent = '7';
+  sleepRating = 0;
+  document.querySelectorAll('#sleep-stars .star').forEach(s => s.classList.remove('active'));
+  btn.disabled = false; btn.textContent = 'Enviar al coach →';
+}
+
+// ── Progreso ─────────────────────────────────────────────────────────────────
+function renderProgress() {
+  const el = document.getElementById('prog-content');
+  if (!informes.length) {
+    el.innerHTML = '<div class="es"><span>📊</span>Registra tu primera sesión para ver el progreso.</div>';
+    return;
+  }
+
+  // Calcular estadísticas
+  const total = informes.length;
+  const avg = (arr, key, def='—') => {
+    const vals = arr.map(i => parseFloat(i[key])).filter(v => !isNaN(v));
+    return vals.length ? (vals.reduce((a,b)=>a+b,0)/vals.length).toFixed(1) : def;
+  };
+  const avgRpe = avg(informes,'rpe');
+  const avgEn = avg(informes,'en');
+  const avgRounds = avg(informes,'rounds');
+
+  // Sesiones por tipo
+  const tipos = {};
+  informes.forEach(i => { tipos[i.tipo] = (tipos[i.tipo]||0)+1; });
+  const tipoTop = Object.entries(tipos).sort((a,b)=>b[1]-a[1])[0];
+
+  // Tendencia energía (últimas 4 vs anteriores 4)
+  let tendEn = 'flat', tendTxt = 'Sin datos suficientes';
+  if (informes.length >= 4) {
+    const last4 = informes.slice(-4).map(i=>parseFloat(i.en)).filter(v=>!isNaN(v));
+    const prev4 = informes.slice(-8,-4).map(i=>parseFloat(i.en)).filter(v=>!isNaN(v));
+    if (last4.length && prev4.length) {
+      const l = last4.reduce((a,b)=>a+b,0)/last4.length;
+      const p = prev4.reduce((a,b)=>a+b,0)/prev4.length;
+      const diff = l - p;
+      if (diff > 0.3) { tendEn = 'up'; tendTxt = `+${diff.toFixed(1)} vs semana anterior`; }
+      else if (diff < -0.3) { tendEn = 'down'; tendTxt = `${diff.toFixed(1)} vs semana anterior`; }
+      else { tendEn = 'flat'; tendTxt = 'Estable'; }
+    }
+  }
+
+  // Semana actual (últimos 7 días)
+  const ahora = new Date();
+  const semanaSes = informes.filter(i => {
+    try {
+      const d = new Date(i.fecha);
+      return (ahora - d) < 7*24*60*60*1000;
+    } catch { return false; }
+  }).length;
+
+  // Alerta sobreentrenamiento
+  const ultimas2 = informes.slice(-2);
+  const alertSobre = ultimas2.length === 2 &&
+    ultimas2.every(i => parseFloat(i.en) <= 5);
+
+  // Datos para mini-gráfica RPE (últimas 8 sesiones)
+  const rpeData = informes.slice(-8).map(i => parseFloat(i.rpe)).filter(v => !isNaN(v));
+  const enData = informes.slice(-8).map(i => parseFloat(i.en)).filter(v => !isNaN(v));
+
+  // Pace zona 2 (últimas 6 con pace)
+  const paceData = informes
+    .filter(i => i.pace && i.pace !== '—' && i.pace.includes(':'))
+    .slice(-6)
+    .map(i => {
+      const [m,s] = i.pace.split(':').map(Number);
+      return isNaN(m)||isNaN(s) ? null : m + s/60;
+    }).filter(v => v !== null);
+  const paceLabel = paceData.length >= 2
+    ? (paceData[0] > paceData[paceData.length-1] ? '↓ Pace mejorando' : '→ Sin cambio claro')
+    : null;
+
+  el.innerHTML = `
+    ${alertSobre ? `<div style="background:#3A1510;border:1px solid var(--red);border-radius:12px;padding:12px;display:flex;gap:10px;align-items:flex-start">
+      <span style="font-size:20px">⚠️</span>
+      <div><div style="font-size:13px;font-weight:700;color:var(--red);margin-bottom:3px">Energía baja 2 semanas seguidas</div>
+      <div style="font-size:12px;color:var(--mid)">El coach recomienda reducir volumen esta semana. No abandones — media sesión es mejor que ninguna.</div></div>
+    </div>` : ''}
+
+    <div class="pc">
+      <div class="st">Resumen general</div>
+      <div class="stat-g">
+        <div class="stat-c">
+          <div class="stat-v">${total}</div>
+          <div class="stat-l">Sesiones totales</div>
+          <div class="stat-d">${tipoTop ? tipoTop[0].split('—')[0].trim() : ''} la más frecuente</div>
+        </div>
+        <div class="stat-c">
+          <div class="stat-v">${semanaSes}</div>
+          <div class="stat-l">Esta semana</div>
+          <div class="stat-d">Meta: 3 sesiones</div>
+        </div>
+        <div class="stat-c">
+          <div class="stat-v">${avgRpe}</div>
+          <div class="stat-l">RPE promedio</div>
+          <div class="stat-d">Ideal zona 1: 6-7</div>
+        </div>
+        <div class="stat-c">
+          <div class="stat-v">${avgRounds !== '—' ? avgRounds : '—'}</div>
+          <div class="stat-l">Rounds promedio</div>
+          <div class="stat-d">Meta fase 1: 4</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="pc">
+      <div class="st">Energía y recuperación</div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <span style="font-size:13px;color:var(--mid)">Promedio: <strong style="color:var(--bone)">${avgEn}/10</strong></span>
+        <span class="trend ${tendEn}">
+          ${tendEn==='up'?'↑':tendEn==='down'?'↓':'→'} ${tendTxt}
+        </span>
+      </div>
+      ${enData.length >= 2 ? renderSparkline(enData,'var(--green)',0,10) : '<div class="no-data">Registra más sesiones para ver la tendencia</div>'}
+    </div>
+
+    <div class="pc">
+      <div class="st">Esfuerzo percibido (RPE)</div>
+      <div style="margin-bottom:8px">
+        <div class="pg-row"><span class="pg-label">RPE promedio</span><div class="pg-bar"><div class="pg-fill" style="width:${(avgRpe/10*100)}%;background:${avgRpe<=7?'var(--green)':avgRpe<=8.5?'var(--amber)':'var(--red)'}"></div></div><span class="pg-val">${avgRpe}</span></div>
+        <div class="pg-row"><span class="pg-label">Energía media</span><div class="pg-bar"><div class="pg-fill" style="width:${(avgEn/10*100)}%;background:${avgEn>=7?'var(--green)':avgEn>=5?'var(--amber)':'var(--red)'}"></div></div><span class="pg-val">${avgEn}</span></div>
+      </div>
+      ${rpeData.length >= 2 ? renderSparkline(rpeData,'var(--red)',0,10) : ''}
+    </div>
+
+    ${paceData.length >= 2 ? `<div class="pc">
+      <div class="st">Pace zona 2</div>
+      <div style="font-size:12px;color:var(--mid);margin-bottom:8px">${paceLabel || ''} · Últimas ${paceData.length} sesiones</div>
+      ${renderSparkline(paceData.map(v=>v),'var(--amber)',Math.min(...paceData)-0.5,Math.max(...paceData)+0.5, true)}
+      <div style="font-size:11px;color:var(--dim);margin-top:6px;text-align:center">Pace más bajo = mejora aeróbica</div>
+    </div>` : ''}
+
+    <div class="pc">
+      <div class="st">Consistencia semanal</div>
+      <div style="font-size:12px;color:var(--mid);margin-bottom:10px">Sesiones esta semana: <strong style="color:var(--bone)">${semanaSes} / 3</strong></div>
+      <div class="week-dots">
+        ${['L','M','X','J','V','S','D'].map((_,i) => {
+          const done = i < semanaSes;
+          const today = i === new Date().getDay()-1;
+          return `<div class="wd ${done?'done':''} ${today&&!done?'today':''}">${done?'✓':_}</div>`;
+        }).join('')}
+      </div>
+    </div>
+
+    <div class="pc">
+      <div class="st">Progreso Fase 1</div>
+      <div style="font-size:12px;color:var(--mid);margin-bottom:12px">Criterios para pasar a Fase 2:</div>
+      ${[
+        ['40 min zona 2 con test de conversación OK', total >= 4],
+        ['Round 4 de sombra bajo 7/10 de esfuerzo', parseFloat(avgRpe) <= 7],
+        ['Energía general sostenida ≥ 7/10', parseFloat(avgEn) >= 7],
+        ['4 semanas de rotación A-B-C completas', total >= 12],
+      ].map(([label, done]) => `
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+          <div style="width:22px;height:22px;border-radius:50%;background:${done?'var(--green)':'var(--card2)'};border:1.5px solid ${done?'var(--green)':'var(--border)'};display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0">${done?'✓':''}</div>
+          <span style="font-size:13px;color:${done?'var(--bone)':'var(--mid)'}">${label}</span>
+        </div>`).join('')}
+    </div>
+  `;
+}
+
+function renderSparkline(data, color, minY, maxY, invertY=false) {
+  if (data.length < 2) return '';
+  const w = 300, h = 70, pad = 8;
+  const range = maxY - minY || 1;
+  const pts = data.map((v,i) => {
+    const x = pad + (i/(data.length-1))*(w-pad*2);
+    const norm = (v-minY)/range;
+    const y = pad + (invertY ? norm : (1-norm))*(h-pad*2);
+    return `${x},${y}`;
+  }).join(' ');
+  const area = data.map((v,i) => {
+    const x = pad + (i/(data.length-1))*(w-pad*2);
+    const norm = (v-minY)/range;
+    const y = pad + (invertY ? norm : (1-norm))*(h-pad*2);
+    return `${x},${y}`;
+  });
+  const areaPath = `M${area[0]} L${area.slice(1).join(' L')} L${area[area.length-1].split(',')[0]},${h} L${area[0].split(',')[0]},${h} Z`;
+  return `<svg viewBox="0 0 ${w} ${h}" style="width:100%;height:${h}px;display:block">
+    <defs><linearGradient id="sg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="${color}" stop-opacity="0.25"/>
+      <stop offset="100%" stop-color="${color}" stop-opacity="0"/>
+    </linearGradient></defs>
+    <path d="${areaPath}" fill="url(#sg)"/>
+    <polyline points="${pts}" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    ${data.map((v,i) => {
+      const x = pad + (i/(data.length-1))*(w-pad*2);
+      const norm = (v-minY)/range;
+      const y = pad + (invertY ? norm : (1-norm))*(h-pad*2);
+      return `<circle cx="${x}" cy="${y}" r="3" fill="${color}"/>`;
+    }).join('')}
+  </svg>`;
+}
+
+// ── Video ────────────────────────────────────────────────────────────────────
+function handleUpload(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  if (file.size > 20*1024*1024) { showToast('Archivo muy grande (máx 20MB)'); return; }
+
+  const isImg = file.type.startsWith('image/');
+  const isVid = file.type.startsWith('video/');
+  const area = document.getElementById('vpa');
+  const url = URL.createObjectURL(file);
+
+  if (isImg) {
+    area.innerHTML = `<div class="vp"><img src="${url}" alt="frame"><button class="rmv" onclick="resetVideo()">✕</button></div>`;
+  } else if (isVid) {
+    area.innerHTML = `<div class="vp"><video src="${url}" controls playsinline></video><button class="rmv" onclick="resetVideo()">✕</button></div>`;
+  } else { showToast('Formato no soportado'); return; }
+
+  area.style.display = 'block';
+  document.getElementById('uz').style.display = 'none';
+  document.getElementById('acfg').style.display = 'block';
+  uploading = true;
+
+  // FIX: esperar a que FileReader termine antes de permitir análisis
+  const abtn = document.getElementById('abtn');
+  abtn.disabled = true; abtn.textContent = 'Cargando archivo...';
+  const reader = new FileReader();
+  reader.onload = e => {
+    uploadedFileData = { base64: e.target.result.split(',')[1], type: file.type };
+    abtn.disabled = false; abtn.textContent = 'Analizar técnica →';
+  };
+  reader.onerror = () => { showToast('Error leyendo el archivo'); resetVideo(); };
+  reader.readAsDataURL(file);
+}
+
+function resetVideo() {
+  uploadedFileData = null; uploading = false;
+  document.getElementById('vpa').innerHTML = '';
+  document.getElementById('vpa').style.display = 'none';
+  document.getElementById('uz').style.display = 'block';
+  document.getElementById('acfg').style.display = 'none';
+  document.getElementById('aout').innerHTML = '';
+  document.getElementById('vf').value = '';
+  document.getElementById('abtn').disabled = false;
+  document.getElementById('abtn').textContent = 'Analizar técnica →';
+}
+
+function selType(btn) {
+  selAnalysisType = btn.dataset.type;
+  // FIX: solo afecta al grid de tipos de análisis, no a otros .at elementos
+  document.querySelectorAll('#atype-grid .at').forEach(b => b.classList.remove('sel'));
+  btn.classList.add('sel');
+}
+
+async function analyzeVideo() {
+  // FIX: guard explícito para uploadedFileData
+  if (!uploadedFileData || !uploadedFileData.base64) {
+    showToast('Espera a que cargue el archivo'); return;
+  }
+
+  const abtn = document.getElementById('abtn');
+  abtn.disabled = true; abtn.textContent = 'Analizando...';
+
+  const ctx = document.getElementById('vctx').value;
+  const labels = { golpeo:'técnica de golpeo', footwork:'footwork y movimiento', clinch:'clinch y grappling', general:'análisis general' };
+  const label = labels[selAnalysisType];
+  const isImg = uploadedFileData.type.startsWith('image/');
+
+  const out = document.getElementById('aout');
+  out.innerHTML = `<div class="ar"><h3>Analizando...</h3><div class="dots" style="padding:8px 0"><span></span><span></span><span></span></div></div>`;
+
+  let msgs;
+  if (isImg) {
+    msgs = [{ role:'user', content:[
+      { type:'image', source:{ type:'base64', media_type: uploadedFileData.type, data: uploadedFileData.base64 }},
+      { type:'text', text:`Analiza la ${label} de Rodrigo en esta imagen. ${ctx?'Contexto: '+ctx:''}\n\nDa:\n1. Lo que ves bien (específico)\n2. Errores detectados con corrección concreta\n3. Un ejercicio para corregir el error principal\n\nResponde en español.`}
+    ]}];
+  } else {
+    msgs = [{ role:'user', content:`[Video subido para análisis de ${label}]${ctx?' Contexto: '+ctx:''}\n\nNo puedo procesar el video directamente. Pide a Rodrigo que describa qué estaba haciendo (combinaciones, fatiga acumulada, duración del round) y da feedback específico basado en sus errores conocidos. Responde en español.`}];
+  }
+
+  try {
+    const r = await fetch('https://api.anthropic.com/v1/messages', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ model:'claude-sonnet-4-6', max_tokens:1000, system:SYS, messages:msgs })
+    });
+    const d = await r.json();
+    const reply = d.content?.[0]?.text || 'Error al analizar.';
+    out.innerHTML = `<div class="ar"><h3>🎯 Análisis — ${label}</h3><p>${reply.replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>').replace(/\n/g,'<br>')}</p></div>`;
+    chatHist.push({ role:'user', content:`[Análisis de video — ${label}] ${ctx}` });
+    chatHist.push({ role:'assistant', content:reply });
+    await ST.set('chat_v2', chatHist.slice(-40));
+  } catch {
+    out.innerHTML = '<div class="ar"><h3>Error</h3><p>Sin conexión. Verifica tu internet.</p></div>';
+  }
+  abtn.disabled = false; abtn.textContent = 'Analizar técnica →';
+}
+
+// ── Prog sub-tabs ────────────────────────────────────────────────────────────
+function showProgSeg(seg) {
+  ['stats','ruta','chal'].forEach(s => {
+    document.getElementById('prog-'+s).style.display = s===seg ? 'block' : 'none';
+  });
+  document.getElementById('seg-stats').classList.toggle('active', seg==='stats');
+  document.getElementById('seg-ruta').classList.toggle('active', seg==='ruta');
+  document.getElementById('seg-chal').classList.toggle('active', seg==='chal');
+  if (seg === 'chal') { autoCheckChallenges(); renderChallenges(); }
+  if (seg === 'ruta') renderRuta();
+}
+
+function renderRuta() {
+  const el = document.getElementById('ruta-content');
+  const { dayNum, weekNum, dayOfWeek, pct, done, totalDays } = getPhaseDayInfo();
+
+  const sesByTipo = {};
+  informes.forEach(i => { sesByTipo[i.tipo] = (sesByTipo[i.tipo]||0)+1; });
+
+  // Build 4-week timeline
+  let html = '';
+  for (let w = 1; w <= 4; w++) {
+    const isCur = w === weekNum;
+    const isPast = w < weekNum;
+    const isLocked = w > weekNum;
+    const wColor = isPast ? 'var(--green)' : isCur ? 'var(--red)' : 'var(--dim)';
+    const dotStyle = isPast ? 'background:var(--green);border-color:var(--green);color:#fff'
+      : isCur ? 'background:var(--red);border-color:var(--red);color:#fff'
+      : 'border-color:var(--border);color:var(--dim)';
+
+    html += `<div style="margin-bottom:16px">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+        <div style="width:28px;height:28px;border-radius:50%;border:2px solid;${dotStyle};display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0">${isPast?'✓':w}</div>
+        <div>
+          <div style="font-size:13px;font-weight:700;color:${wColor}">Semana ${w}</div>
+          <div style="font-size:11px;color:var(--dim)">${
+            w===1?'Base aeróbica · Zona 2 · Shrimping y suelo':
+            w===2?'Consolidar zona 2 · Sombra con escenarios':
+            w===3?'Test de recuperación cardíaca · Densidad':
+            'Test final Fase 1 · Criterios para Fase 2'
+          }</div>
+        </div>
+      </div>`;
+
+    // Show days of the week
+    if (isCur || isPast) {
+      const startDay = (w-1)*7 + 1;
+      html += `<div class="day-tl" style="margin-left:38px">`;
+      for (let d = 0; d < 7; d++) {
+        const absoluteDay = startDay + d;
+        const isPastDay = absoluteDay < dayNum;
+        const isTodayDay = absoluteDay === dayNum;
+        const isTraining = d < 5; // Mon-Fri are potential training days
+        let dotCls = 'dtd-dot';
+        let dotContent = d+1;
+        if (isPastDay) dotCls += isTraining ? ' rest' : '';
+        if (isTodayDay) dotCls += ' today', dotContent = '●';
+        if (!isPastDay && !isTodayDay) dotCls = 'dtd-dot';
+        const days = ['L','M','X','J','V','S','D'];
+        html += `<div class="dtd"><div class="${dotCls}" style="font-size:${isTodayDay?'8px':'10px'}">${dotContent}</div><div class="dtd-lbl">${days[d]}</div></div>`;
+      }
+      html += `</div>`;
+    }
+
+    html += `</div>`;
+    if (w < 4) html += `<div style="width:2px;height:12px;background:var(--border);margin-left:13px;margin-bottom:4px"></div>`;
+  }
+
+  // Sessions done
+  const totalSes = informes.length;
+  html += `<div style="margin-top:12px;padding:10px 12px;background:var(--card2);border-radius:10px">
+    <div style="font-size:11px;color:var(--dim);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px">Sesiones registradas</div>
+    <div style="font-size:22px;font-weight:700;color:var(--bone)">${totalSes} <span style="font-size:13px;font-weight:400;color:var(--mid)">sesiones · Meta: 12</span></div>
+    <div style="margin-top:6px;height:5px;background:var(--border);border-radius:3px;overflow:hidden">
+      <div style="height:100%;width:${Math.min(totalSes/12*100,100)}%;background:var(--green);border-radius:3px"></div>
+    </div>
+  </div>`;
+
+  el.innerHTML = html;
+}
+
+// ── Navigation ────────────────────────────────────────────────────────────────
+function switchTab(tab) {
+  ['coach','informe','prog','video'].forEach(t => {
+    document.getElementById(`tv-${t}`).classList.toggle('active', t===tab);
+    document.getElementById(`nav-${t}`).classList.toggle('active', t===tab);
+  });
+  if (tab === 'prog') {
+    renderProgress();
+    updatePhaseBanner();
+    // Default to stats sub-tab
+    showProgSeg('stats');
+  }
+}
+
+// ── Toast ─────────────────────────────────────────────────────────────────────
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+
+// ── Phase & Timeline System ──────────────────────────────────────────────────
+const PHASE_CONFIG = [
+  {
+    num:1, name:'Base aeróbica', weeks:4, totalDays:28,
+    color:'var(--red)',
+    sesiones:{A:'Cardio zona 2 · 30-40 min',B:'Técnica + sombra · 4×3 min',C:'Pesas · programa actual'},
+    desc:'Motor aeróbico · Reciclaje de lactato'
+  },
+  {
+    num:2, name:'Umbral láctico', weeks:4, totalDays:28,
+    color:'var(--amber)',
+    sesiones:{A:'Intervalos umbral · 5×4 min',B:'Sombra avanzada + circuito',C:'Pesas + sentadilla salto'},
+    desc:'Resistencia específica de combate'
+  },
+  {
+    num:3, name:'Potencia explosiva', weeks:4, totalDays:28,
+    color:'var(--green)',
+    sesiones:{A:'Sprints alácticos · 8×10s',B:'Sombra 90% + sprints saco',C:'Pesas + potencia avanzada'},
+    desc:'Fuerza explosiva · Integración combate'
+  }
+];
+
+// Challenge definitions per week
+const CHALLENGES = [
+  // FASE 1
+  {
+    id:'f1w1', fase:1, semana:1,
+    title:'Test de zona 2',
+    color:'var(--red)',
+    desc:'Completa 30 min de cardio sin salir de zona 2. Referencia: puedes mantener una conversación sin cortarte durante todo el tiempo.',
+    criteria:[
+      {text:'Duración ≥ 30 minutos'},
+      {text:'Puedes hablar sin cortarte en todo momento'},
+      {text:'Sin pausas por exceso de FC'},
+    ],
+    tipo:'A — Cardio zona 2',
+    cómo:'Sal a correr, bicicleta o cuerda a ritmo conversacional. Si subes de zona, camina hasta bajar y reanuda. Anota tu pace al terminar.'
+  },
+  {
+    id:'f1w2', fase:1, semana:2,
+    title:'4 rounds de sombra completos',
+    color:'var(--red)',
+    desc:'Completa los 4 rounds de sombra de la sesión B sin detenerte. Si te cansas, baja la intensidad pero no pares.',
+    criteria:[
+      {text:'Round 1: footwork + jab-cross + salida lateral'},
+      {text:'Round 2: patadas TKD al cuerpo en cada combo'},
+      {text:'Round 3: entrada a clinch + rodilla + separación'},
+      {text:'Round 4: libre al 60% — llegar al final sin parar'},
+    ],
+    tipo:'B — Técnica + sombra',
+    cómo:'Sombra con escenario. Si el round 4 se siente en 8/10 de esfuerzo, es normal. El objetivo es completarlo, no la intensidad.'
+  },
+  {
+    id:'f1w3', fase:1, semana:3,
+    title:'Test de recuperación cardíaca',
+    color:'var(--red)',
+    desc:'Mide tu FC de recuperación: al terminar la sesión A más dura de la semana, toma el pulso. A los 60 segundos, tómalo de nuevo.',
+    criteria:[
+      {text:'FC inicial registrada al terminar la sesión'},
+      {text:'FC a los 60 segundos registrada'},
+      {text:'La diferencia debe ser ≥ 15 lpm para estar en rango'},
+    ],
+    tipo:'A — Cardio zona 2',
+    cómo:'Termina la sesión, para el reloj e inmediatamente mide tu pulso. Pon el timer a 60s, descansa en pie, vuelve a medir. Guarda ambos valores en el informe.'
+  },
+  {
+    id:'f1w4', fase:1, semana:4,
+    title:'Test final Fase 1',
+    color:'var(--red)',
+    desc:'La prueba que determina si estás listo para Fase 2. Tres métricas que debes alcanzar para avanzar.',
+    criteria:[
+      {text:'40 min de zona 2 con test de conversación OK'},
+      {text:'Round 4 de sombra por debajo de 7/10 de esfuerzo'},
+      {text:'FC de recuperación: baja ≥ 20 lpm en 60 segundos'},
+    ],
+    tipo:'Múltiple',
+    cómo:'Haz la sesión A el primer día entrenado de la semana y la sesión B el segundo. Registra ambas. El coach evaluará si pasas a Fase 2.'
+  },
+];
+
+let phaseStartDate = null;
+let challenges = {};
+
+async function initPhaseSystem() {
+  // Load or set start date
+  const saved = await ST.get('phase_start');
+  const savedChallenges = await ST.get('challenges');
+  if (savedChallenges) challenges = savedChallenges;
+
+  if (saved) {
+    phaseStartDate = new Date(saved);
+  } else {
+    phaseStartDate = new Date();
+    phaseStartDate.setHours(0,0,0,0);
+    await ST.set('phase_start', phaseStartDate.toISOString());
+  }
+  updatePhaseBanner();
+}
+
+function getPhaseDayInfo() {
+  const now = new Date();
+  now.setHours(0,0,0,0);
+  const diffMs = now - phaseStartDate;
+  const diffDays = Math.max(0, Math.floor(diffMs / (1000*60*60*24)));
+  const phase = PHASE_CONFIG[0]; // Fase 1
+  const totalDays = phase.totalDays; // 28 days
+  const dayNum = Math.min(diffDays + 1, totalDays);
+  const weekNum = Math.min(Math.ceil(dayNum / 7), phase.weeks);
+  const dayOfWeek = ((dayNum - 1) % 7) + 1;
+  const pct = Math.min((diffDays / totalDays) * 100, 100);
+  const done = diffDays >= totalDays;
+  return { dayNum, weekNum, dayOfWeek, pct, done, totalDays, diffDays };
+}
+
+function updatePhaseBanner() {
+  const { dayNum, weekNum, dayOfWeek, pct, done } = getPhaseDayInfo();
+
+  document.getElementById('pb-fill').style.width = pct + '%';
+  document.getElementById('pb-dia-num').textContent = done ? '✓' : `D${dayNum}`;
+  document.getElementById('pb-fase-lbl').textContent = done ? 'Fase 1 completada — ¡Listo para Fase 2!' : 'Fase 1 — Base aeróbica';
+  document.getElementById('pb-det').textContent = done
+    ? 'Habla con el coach para avanzar'
+    : `Semana ${weekNum} · Día ${dayOfWeek} de 7`;
+  document.getElementById('pb-sub').textContent = done
+    ? '28 de 28 días completados'
+    : `Día ${dayNum} de 28 · ${28 - dayNum + 1} días restantes`;
+
+  // Update phase pill
+  document.getElementById('phase-pill').textContent = `F1 S${weekNum}`;
+
+  // Week labels
+  for (let w = 1; w <= 4; w++) {
+    const el = document.getElementById(`pbw-${w}`);
+    if (!el) continue;
+    el.className = 'pb-wk';
+    if (w < weekNum) el.classList.add('done2');
+    else if (w === weekNum) el.classList.add('cur');
+  }
+  const endEl = document.getElementById('pbw-end');
+  if (endEl) endEl.className = done ? 'pb-wk done2' : 'pb-wk';
+}
+
+// ── Render Challenges ─────────────────────────────────────────────────────────
+function renderChallenges() {
+  const { weekNum } = getPhaseDayInfo();
+  const el = document.getElementById('challenge-list');
+  if (!el) return;
+
+  el.innerHTML = CHALLENGES.map(ch => {
+    const isUnlocked = ch.semana <= weekNum;
+    const isDone = challenges[ch.id]?.done;
+    const result = challenges[ch.id]?.result;
+
+    let statusClass = 'locked', badgeClass = 'lock', badgeTxt = '🔒 Bloqueado';
+    if (isDone) { statusClass = 'done'; badgeClass = 'complete'; badgeTxt = '✓ Completado'; }
+    else if (isUnlocked) { statusClass = 'unlocked'; badgeClass = 'open'; badgeTxt = '⚡ Disponible'; }
+
+    const weekColor = isDone ? 'var(--green)' : isUnlocked ? 'var(--amber)' : 'var(--dim)';
+
+    return `<div class="ch-card ${statusClass}">
+      <span class="ch-status-badge ${badgeClass}">${badgeTxt}</span>
+      <div class="ch-week" style="color:${weekColor}">Semana ${ch.semana} · Fase 1</div>
+      <div class="ch-title">${ch.title}</div>
+      <div class="ch-desc">${ch.desc}</div>
+      <div class="ch-criteria">
+        <div class="ch-crit-title">Criterios de superación</div>
+        ${ch.criteria.map(c => `<div class="ch-crit-item">
+          <div class="ch-crit-check ${isDone?'ok':''}">${isDone?'✓':''}</div>
+          <span>${c.text}</span>
+        </div>`).join('')}
+      </div>
+      <div style="font-size:12px;color:var(--mid);margin-bottom:10px;line-height:1.5"><strong style="color:var(--bone)">Cómo hacerlo:</strong> ${ch.cómo}</div>
+      <div class="ch-actions">
+        ${isUnlocked && !isDone ? `<button class="ch-btn" onclick="startChallenge('${ch.id}')">Comenzar desafío →</button>` : ''}
+        ${isDone ? `<button class="ch-btn secondary ch-btn-undo" onclick="undoChallenge('${ch.id}')">Deshacer</button>` : ''}
+        ${!isUnlocked ? `<span style="font-size:12px;color:var(--dim)">Disponible en semana ${ch.semana}</span>` : ''}
+      </div>
+      ${result ? `<div class="ch-result-box">📝 ${result}</div>` : ''}
+    </div>`;
+  }).join('');
+}
+
+async function startChallenge(id) {
+  const ch = CHALLENGES.find(c => c.id === id);
+  if (!ch) return;
+  // Send to coach and mark as started
+  const msg = `Voy a hacer el desafío de la Semana ${ch.semana}: "${ch.title}". Dame instrucciones específicas para completarlo hoy y qué exactamente debo registrar en el informe.`;
+  switchTab('coach');
+  document.getElementById('ci').value = msg;
+  await sendMessage();
+}
+
+async function undoChallenge(id) {
+  delete challenges[id];
+  await ST.set('challenges', challenges);
+  renderChallenges();
+  showToast('Desafío marcado como pendiente');
+}
+
+async function markChallengeDone(id, result) {
+  challenges[id] = { done: true, date: new Date().toISOString(), result };
+  await ST.set('challenges', challenges);
+  renderChallenges();
+  updatePhaseBanner();
+}
+
+// Auto-detect challenge completion from informes
+function autoCheckChallenges() {
+  const { weekNum } = getPhaseDayInfo();
+  if (!informes.length) return;
+
+  // Week 1: completed a session A
+  if (weekNum >= 1 && !challenges['f1w1']?.done) {
+    const sesA = informes.find(i => i.tipo === 'A — Cardio zona 2');
+    if (sesA) markChallengeDone('f1w1', `Completado el ${sesA.fecha}. Duración: ${sesA.dur} min.`);
+  }
+  // Week 2: completed 4 rounds
+  if (weekNum >= 2 && !challenges['f1w2']?.done) {
+    const sesB = informes.find(i => i.tipo === 'B — Técnica + sombra' && parseInt(i.rounds) >= 4);
+    if (sesB) markChallengeDone('f1w2', `4 rounds completados el ${sesB.fecha}. RPE: ${sesB.rpe}/10.`);
+  }
+}
+
+// ── Boot ──────────────────────────────────────────────────────────────────────
+init();
+initPhaseSystem();
+</script>
+</body>
+</html>
